@@ -130,13 +130,21 @@ class App:
         self.main_window.mainloop()
 
     def accept_register_new_user(self):
-        name = self.entry_text_register_new_user.get(1.0, "end-1c")
+        name = self.entry_text_register_new_user.get(1.0, "end-1c").strip()
 
-        cv2.imwrite(os.path.join(self.db_dir , '{}.jpg'.format(name)), self.register_new_user_capture)
+        if not name:
+            util.msg_box('Error', 'Please enter a name.')
+            return
 
-        util.msg_box('Success!', 'Student is registered successfully !')
+        
+        save_path = os.path.join(self.db_dir, f'{name}.jpg')
+        success = cv2.imwrite(save_path, self.register_new_user_capture)
 
-        self.register_new_user_window.destroy()
+        if success:
+            util.msg_box('Success!', f'{name} is registered successfully!')
+            self.register_new_user_window.destroy()
+        else:
+            util.msg_box('Error', 'Failed to save image to db folder.')
 
 
 
