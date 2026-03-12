@@ -6,6 +6,7 @@ from datetime import datetime
 import csv
 
 import cv2
+import face_recognition
 from PIL import Image,ImageTk
 import util
 
@@ -54,23 +55,44 @@ class App:
 
 
     def login(self):
-        unkown_img_path = './.tmp.jpg'
+        unknown_img_path = './.tmp.jpg'
+        cv2.imwrite(unknown_img_path, self.most_recent_capture_arr)
 
-        cv2.imwrite(unkown_img_path , self.most_recent_capture_arr)
+        
+        unknown_image = face_recognition.load_image_file(unknown_img_path)
+        unknown_encodings = face_recognition.face_encodings(unknown_image)
 
-        output = str(subprocess.check_output(['C:\\Users\\Asus\\AppData\\Roaming\\Python\\Python311\\Scripts\\face_recognition.exe' , self.db_dir , unkown_img_path]))
-        name = output.split(',')[1][:-5]
+        name = 'unknown_person' # Default if no match found
 
-        if name in ['unknown_person','no_person_found']:
-            util.msg_box('User Not Found' , 'Unknown User or User Not Found Please Try Again or Register New User')
+        if len(unknown_encodings) > 0:
+            encoding_to_check = unknown_encodings[0]
+            
+        
+            for file in os.listdir(self.db_dir):
+                if file.endswith((".jpg", ".png", ".jpeg")):
+                    known_image_path = os.path.join(self.db_dir, file)
+                    known_image = face_recognition.load_image_file(known_image_path)
+                    known_encodings = face_recognition.face_encodings(known_image)
+                    
+                    if len(known_encodings) > 0:
+                        # Compare faces
+                        match = face_recognition.compare_faces([known_encodings[0]], encoding_to_check)
+                        if match[0]:
+                            # Get name from filename (removes .jpg)
+                            name = os.path.splitext(file)[0]
+                            break
+
+        
+        if name in ['unknown_person', 'no_person_found']:
+            util.msg_box('User Not Found', 'Unknown User or User Not Found. Please Try Again or Register New User')
         else:
-            util.msg_box('User Found' , 'Attendance Marked')
+            util.msg_box('User Found', f'Attendance Marked for {name}')
             with open('attendance.csv', mode='a', newline='') as file:
                 writer = csv.writer(file)
                 writer.writerow([name, datetime.now()])
 
-
-        os.remove(unkown_img_path)
+        if os.path.exists(unknown_img_path):
+            os.remove(unknown_img_path)
 
 
     def register_new_user(self):
