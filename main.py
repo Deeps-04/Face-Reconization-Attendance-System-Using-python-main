@@ -58,7 +58,7 @@ class App:
 
         cv2.imwrite(unkown_img_path , self.most_recent_capture_arr)
 
-        output = str(subprocess.check_output(['face_recognition' , self.db_dir , unkown_img_path]))
+        output = str(subprocess.check_output(['C:\\Users\\Asus\\AppData\\Roaming\\Python\\Python311\\Scripts\\face_recognition.exe' , self.db_dir , unkown_img_path]))
         name = output.split(',')[1][:-5]
 
         if name in ['unknown_person','no_person_found']:
